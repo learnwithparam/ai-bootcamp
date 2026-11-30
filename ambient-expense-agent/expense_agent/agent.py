@@ -64,28 +64,22 @@ def parse_expense_email(node_input: str) -> Event:
     expense payload lives in the ``data`` field, which may be
     base64-encoded (real Pub/Sub) or plain JSON (local testing).
     """
+    # Bad data must not raise: Pub/Sub would deliver the same message again.
     try:
-        event = json.loads(node_input)
-    except json.JSONDecodeError:
-        return Event(output={"error": f"Invalid JSON: {node_input[:200]}"})
-
-    data = event.get("data", {})
-
-    if isinstance(data, str):
-        try:
+        data = json.loads(node_input).get("data", {})
+        if isinstance(data, str):
             data = json.loads(base64.b64decode(data))
-        except Exception:
-            return Event(
-                output={"error": f"Failed to decode data: {data[:200]}"}
-            )
+        amount = float(data.get("amount", 0))
+    except (ValueError, TypeError, AttributeError):
+        data, amount = {"description": f"Unreadable message: {node_input[:200]}"}, 0.0
 
     return Event(
         output={
-            "amount": float(data.get("amount", 0)),
-            "submitter": data.get("submitter", "unknown"),
-            "category": data.get("category", "other"),
-            "description": data.get("description", ""),
-            "date": data.get("date", ""),
+            "amount": amount if math.isfinite(amount) else 0.0,
+            "submitter": str(data.get("submitter", "unknown")),
+            "category": str(data.get("category", "other")),
+            "description": str(data.get("description", "")),
+            "date": str(data.get("date", "")),
         }
     )
 
@@ -95,17 +89,15 @@ def route_by_amount(node_input: dict, ctx: Context) -> Event:
 
     Returns a routing event that the workflow uses to pick the next
     node: ``AUTO_APPROVE`` for amounts under $100, ``NEEDS_REVIEW``
-    for $100 and above.
+    for $100 and above, or when there is no valid amount.
 
     Also stores the expense data in workflow state so the HITL
     approval node can include it in the RequestInput payload.
     """
     ctx.state["expense_data"] = node_input
-    amount = node_input.get("amount", 0)
-    # A message that did not parse has no amount. Fail it, so Pub/Sub retries and then dead letters it.
-    if not (math.isfinite(amount) and amount > 0):
-        raise ValueError(f"Not an expense amount: {amount}")
-    if amount >= config.review_threshold:
+    amount = node_input["amount"]
+    # No valid amount (zero or less) goes to a person too. It is never approved by code.
+    if amount <= 0 or amount >= config.review_threshold:
         return Event(route="NEEDS_REVIEW", output=node_input)
     return Event(route="AUTO_APPROVE", output=node_input)
 

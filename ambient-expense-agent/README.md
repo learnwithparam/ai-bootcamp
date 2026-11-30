@@ -18,8 +18,8 @@ which is Apache-2.0 licensed.
 flowchart TD
   start([Pub/Sub message]) --> parse[parse_expense_email]
   parse --> route{route_by_amount}
-  route -->|under 100 dollars| auto[auto_approve]
-  route -->|100 dollars or more| review[review_agent: the model]
+  route -->|above zero and under 100 dollars| auto[auto_approve]
+  route -->|100 dollars or more, or no valid amount| review[review_agent: the model]
   review --> ask[request_approval: waits for a person]
   ask --> decide[process_decision]
 ```
@@ -64,7 +64,7 @@ The script prints each step as it runs:
 2. Builds two images, the agent and the approval page.
 3. Creates two Cloud Run services from them.
 4. Creates the Pub/Sub topics and a push subscription with a dead letter topic. Checks that a call without the token is refused.
-5. Sends real expenses through Pub/Sub. A negative amount is not approved. A 40 dollar one is approved by code. A 250 dollar one waits, is approved, and finishes.
+5. Sends real expenses through Pub/Sub. A negative amount waits for a person and is rejected. A 40 dollar one is approved by code. A 250 dollar one waits, is approved, and finishes.
 
 It ends with one 1450 dollar expense waiting, and the address of the approval page.
 
@@ -138,6 +138,7 @@ Then open http://localhost:8081/approval.
 - Claude replaces Gemini. `agent.py` passes `AnthropicLlm(...)`, because a plain `claude-` name would mean Vertex AI.
 - No Google Cloud account is needed. `deploy.py` and `compose.yaml` replace the Terraform and the Makefile.
 - The trigger checks a shared token, because current ADK refuses to start a trigger with no check.
+- A message with no valid amount goes to a person. Google's recipe reads a missing amount as 0 and approves it.
 - The 100 dollar limit lives only in the agent. The page lists whatever is waiting.
 - The page has a new theme and escapes what it shows.
 
@@ -149,5 +150,6 @@ This is a demo on your own machine. These are left out on purpose:
 - Its `/approve` route passes the request to the agent as it is. A real page checks who asks, then builds the request itself.
 - Pub/Sub sends the token in the address, so the agent's request log shows it. A real deploy checks a signed identity token.
 - Sessions live in memory, so a restart forgets waiting expenses.
+- floci ignores the dead letter limit. If the agent fails, say the model is down, the message comes back until it succeeds.
 - The key is a plain environment variable on the local container. Use a secret manager in a real cloud.
 - Google's recipe adds sign-in (IAP) and email alerts. floci-gcp does not run them.
