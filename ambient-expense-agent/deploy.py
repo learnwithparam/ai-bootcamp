@@ -1,7 +1,7 @@
 """Deploy the expense agent on floci-gcp, a local Google Cloud, and prove both paths.
 
 uv run deploy.py            deploy, then send test expenses through Pub/Sub
-uv run deploy.py send 800   publish one more expense of that amount
+uv run deploy.py send 800 ["what for" [category]]   publish one more expense
 uv run deploy.py down       remove the containers and stop floci-gcp
 """
 
@@ -131,12 +131,12 @@ def create_pubsub(token: str) -> None:
     print(f"{TOPIC} pushes to the agent through {SUBSCRIPTION}")
 
 
-def publish(amount: float, description: str) -> str:
+def publish(amount: float, description: str, category: str | None = None) -> str:
     submitter = f"priya+{int(time.time() * 1000) % 1_000_000}@example.com"
     expense = {
         "amount": amount,
         "submitter": submitter,
-        "category": "travel" if amount >= 100 else "meals",
+        "category": category or ("travel" if amount >= 100 else "meals"),
         "description": description,
         "date": time.strftime("%Y-%m-%d"),
     }
@@ -250,7 +250,8 @@ def deploy() -> None:
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else "deploy"
     if command == "send":
-        publish(float(sys.argv[2]), "Hotel for the client visit")
+        amount, *rest = sys.argv[2:]
+        publish(float(amount), *(rest or ["Hotel for the client visit"]))
     elif command == "down":
         reset()
     else:
