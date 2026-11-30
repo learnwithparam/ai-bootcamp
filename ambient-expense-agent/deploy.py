@@ -183,11 +183,15 @@ def approve(item: dict) -> str:
 
 
 def prove() -> None:
+    bad = publish(-5, "Not a real amount")
     small = publish(40, "Team lunch")
     wait_for("the $40 expense to be approved", lambda: auto_approved(small))
     if pending(small):
         raise SystemExit("The $40 expense should not wait for a person.")
     print("Under $100: approved by code, with no model call and no person.")
+    if auto_approved(bad):
+        raise SystemExit("A negative amount was approved.")
+    print("A negative amount is not approved.")
 
     large = publish(250, "Train to the client office")
     item = wait_for("the $250 expense to reach the approval page", lambda: pending(large))

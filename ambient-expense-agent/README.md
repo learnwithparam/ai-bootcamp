@@ -64,7 +64,7 @@ The script prints each step as it runs:
 2. Builds two images, the agent and the approval page.
 3. Creates two Cloud Run services from them.
 4. Creates the Pub/Sub topics and a push subscription with a dead letter topic. Checks that a call without the token is refused.
-5. Sends real expenses through Pub/Sub. A 40 dollar one is approved by code. A 250 dollar one waits, is approved, and finishes.
+5. Sends real expenses through Pub/Sub. A negative amount is not approved. A 40 dollar one is approved by code. A 250 dollar one waits, is approved, and finishes.
 
 It ends with one 1450 dollar expense waiting, and the address of the approval page.
 
@@ -146,6 +146,8 @@ Then open http://localhost:8081/approval.
 This is a demo on your own machine. These are left out on purpose:
 
 - The approval page has no sign-in. Anyone who can open it can approve.
+- Its `/approve` route passes the request to the agent as it is. A real page checks who asks, then builds the request itself.
+- Pub/Sub sends the token in the address, so the agent's request log shows it. A real deploy checks a signed identity token.
 - Sessions live in memory, so a restart forgets waiting expenses.
 - The key is a plain environment variable on the local container. Use a secret manager in a real cloud.
 - Google's recipe adds sign-in (IAP) and email alerts. floci-gcp does not run them.

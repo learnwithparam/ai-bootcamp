@@ -28,6 +28,7 @@ loop approval.
 
 import base64
 import json
+import math
 
 from google.adk import Agent, Context, Event, Workflow
 from google.adk.events import RequestInput
@@ -101,6 +102,9 @@ def route_by_amount(node_input: dict, ctx: Context) -> Event:
     """
     ctx.state["expense_data"] = node_input
     amount = node_input.get("amount", 0)
+    # A message that did not parse has no amount. Fail it, so Pub/Sub retries and then dead letters it.
+    if not (math.isfinite(amount) and amount > 0):
+        raise ValueError(f"Not an expense amount: {amount}")
     if amount >= config.review_threshold:
         return Event(route="NEEDS_REVIEW", output=node_input)
     return Event(route="AUTO_APPROVE", output=node_input)
