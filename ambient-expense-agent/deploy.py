@@ -165,12 +165,12 @@ def pending(submitter: str) -> dict | None:
     return next((item for item in items if item["payload"]["submitter"] == submitter), None)
 
 
-def approve(item: dict) -> str:
+def decide(item: dict, decision: str) -> str:
     """Send the same body the approval page sends, and return the agent's final status."""
     answer = {
         "id": item["interrupt_id"],
         "name": "adk_request_input",
-        "response": {"result": json.dumps({"decision": "approve"})},
+        "response": {"result": json.dumps({"decision": decision})},
     }
     body = {
         "appName": "expense_agent",
@@ -189,16 +189,17 @@ def prove() -> None:
     if pending(small):
         raise SystemExit("The $40 expense should not wait for a person.")
     print("Under $100: approved by code, with no model call and no person.")
-    if auto_approved(bad):
-        raise SystemExit("A negative amount was approved.")
-    print("A negative amount is not approved.")
+    refused = wait_for("the negative amount to reach the approval page", lambda: pending(bad))
+    if auto_approved(bad) or decide(refused, "reject") != "rejected":
+        raise SystemExit("A negative amount was not left to a person.")
+    print("A negative amount waited for a person, and was rejected.")
 
     large = publish(250, "Train to the client office")
     item = wait_for("the $250 expense to reach the approval page", lambda: pending(large))
     if not item.get("review"):
         raise SystemExit("The review agent raised no alert for the $250 expense.")
     print(f"$100 or more: paused for a person. Agent review: {item['review']}")
-    status = approve(item)
+    status = decide(item, "approve")
     if status != "approved" or pending(large):
         raise SystemExit(f"Approving did not finish the expense: {status}")
     print("Approved by a person: the graph resumed and finished.")
