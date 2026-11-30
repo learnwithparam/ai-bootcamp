@@ -5,6 +5,7 @@ uv run deploy.py send 800   publish one more expense of that amount
 uv run deploy.py down       remove the containers and stop floci-gcp
 """
 
+import base64
 import json
 import os
 import secrets
@@ -182,6 +183,24 @@ def decide(item: dict, decision: str) -> str:
     return events[-1]["output"]["status"]
 
 
+def replay(token: str) -> None:
+    """Deliver one message twice, as Pub/Sub may, and expect one session."""
+    submitter = f"replay+{int(time.time())}@example.com"
+    expense = {"amount": 5, "submitter": submitter, "category": "meals", "description": "Coffee", "date": ""}
+    data = base64.b64encode(json.dumps(expense).encode()).decode()
+    body = {"message": {"data": data, "messageId": submitter}, "subscription": SUBSCRIPTION}
+    for _ in range(2):
+        httpx.post(f"{outside(BACKEND)}{TRIGGER}?token={token}", json=body, timeout=60).raise_for_status()
+    sessions = f"{outside(BACKEND)}/apps/expense_agent/users/{SUBSCRIPTION}/sessions"
+    found = sum(
+        submitter in httpx.get(f"{sessions}/{listed['id']}", timeout=15).text
+        for listed in httpx.get(sessions, timeout=15).json()
+    )
+    if found != 1:
+        raise SystemExit(f"One message delivered twice made {found} sessions.")
+    print("A message delivered twice runs once.")
+
+
 def prove() -> None:
     bad = publish(-5, "Not a real amount")
     small = publish(40, "Team lunch")
@@ -221,6 +240,7 @@ def deploy() -> None:
     if httpx.post(f"{outside(BACKEND)}{TRIGGER}", json={}, timeout=30).status_code != 401:
         raise SystemExit("The trigger endpoint accepted a request with no token.")
     print("A trigger call without the token is refused.")
+    replay(env["EXPENSE_TRIGGER_TOKEN"])
     step("5. Prove both paths with real messages and a real model call")
     prove()
     publish(1450, "Conference flights, booked late")
