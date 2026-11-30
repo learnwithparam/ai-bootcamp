@@ -68,14 +68,55 @@ The script prints each step as it runs:
 
 It ends with one 1450 dollar expense waiting, and the address of the approval page.
 
-Send another expense, then stop everything:
+Stop everything when you are done:
 
 ```bash
-uv run deploy.py send 800
 uv run deploy.py down
 ```
 
 If a step fails, read `docker compose logs floci-gcp`.
+
+## Queue a new expense
+
+With the deploy running, give an amount, then what it was for and a category if you like:
+
+```bash
+uv run deploy.py send 800
+uv run deploy.py send 640 "Team offsite dinner" meals
+```
+
+Under 100 dollars it is approved by code. Otherwise it appears on the approval page after a few seconds: press Refresh.
+
+The path it takes:
+
+1. `publish` in `deploy.py` puts the expense as JSON on the `expense-reports` topic.
+2. The `expense-reports-push` subscription posts it to the agent at `/apps/expense_agent/trigger/pubsub`.
+3. ADK starts a new session and gives the message to `parse_expense_email`, the first node of the graph.
+
+## Add to the agent
+
+Everything is in `expense_agent/agent.py`.
+
+**A new field**, say `project`:
+
+1. Add it to `ExpenseData`: `project: str = Field(description="Project the expense belongs to")`.
+2. Read it in `parse_expense_email`: `"project": str(data.get("project", "")),`.
+3. Send it: add `"project": "Apollo",` to the expense in `publish` in `deploy.py`.
+4. To see it on the page, add `p.project` to the card in `frontend/static/approval.html`, escaped with `esc()`.
+
+**A new step**, say a log line before routing:
+
+1. Write a function that takes the expense and passes it on:
+
+```python
+def log_expense(node_input: dict) -> Event:
+    print(node_input["submitter"], node_input["amount"], flush=True)
+    return Event(output=node_input)
+```
+
+2. Put it in the first edge of `root_agent`: `("START", parse_expense_email, log_expense, route_by_amount),`.
+
+Then run `uv run deploy.py` again. It rebuilds the agent and forgets the expenses that were waiting.
 
 ## Demo in five minutes
 
@@ -138,7 +179,8 @@ Then open http://localhost:8081/approval.
 - Claude replaces Gemini. `agent.py` passes `AnthropicLlm(...)`, because a plain `claude-` name would mean Vertex AI.
 - No Google Cloud account is needed. `deploy.py` and `compose.yaml` replace the Terraform and the Makefile.
 - The trigger checks a shared token, because current ADK refuses to start a trigger with no check.
-- Each message runs once. Pub/Sub may deliver one twice, and floci does after 10 seconds without an answer.\n- A message with no valid amount goes to a person. Google's recipe reads a missing amount as 0 and approves it.
+- Each message runs once. Pub/Sub may deliver one twice, and floci does after 10 seconds without an answer.
+- A message with no valid amount goes to a person. Google's recipe reads a missing amount as 0 and approves it.
 - The 100 dollar limit lives only in the agent. The page lists whatever is waiting.
 - The page has a new theme and escapes what it shows.
 
