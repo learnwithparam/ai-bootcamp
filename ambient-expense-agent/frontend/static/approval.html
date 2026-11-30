@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Approvals</title>
+  <style>
+    /* The lwp-canvas light tokens, copied from packages/ui/tokens.css. */
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f3f3f1;
+      --fg: #151515;
+      --fg2: #414141;
+      --muted: #606060;
+      --line: #dfdfdf;
+      --line-strong: #bdbdbd;
+      --accent: #faff69;
+      --on-accent: #151515;
+      --pass: #00722f;
+      --fail: #bf000f;
+      --wait: #a04600;
+      --passbg: #dcebe3;
+      --failbg: #f3dcde;
+      --waitbg: #f2e6dc;
+      --hl: #f4f5c8;
+      --sans: Inter, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      --mono: Inconsolata, "Courier New", Courier, monospace;
+      --r: 4px;
+      --r-lg: 10px;
+      --shadow-sm: 0 1px 2px rgba(21, 21, 21, 0.08);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--fg); min-height: 100vh; }
+    .header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 0; }
+    .header-inner, .container { max-width: 800px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    .header h1 mark { background: var(--accent); color: var(--on-accent); padding: 0 6px; border-radius: var(--r); }
+    .badge, .card-status-badge { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: var(--r);
+      background: var(--waitbg); color: var(--wait); }
+    .badge { display: inline-flex; align-items: center; gap: 6px; }
+    .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--wait); }
+    .container { padding-top: 24px; padding-bottom: 24px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .toolbar p { font-size: 0.875rem; color: var(--muted); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 16px;
+      border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--surface);
+      font-family: var(--sans); font-size: 0.875rem; font-weight: 600; color: var(--fg); cursor: pointer; }
+    .btn:hover { background: var(--surface-2); }
+    .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    .btn-approve, .btn-approve:hover { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+    .btn-reject { color: var(--fail); }
+    .btn-reject:hover { background: var(--failbg); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm); margin-bottom: 16px; padding: 20px 24px; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .card-amount { font-family: var(--mono); font-size: 2rem; font-weight: 700; }
+    .card-meta-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
+    .meta-item { font-size: 0.875rem; color: var(--muted); }
+    .meta-item strong { color: var(--fg); font-weight: 600; }
+    .card-description { margin-top: 12px; font-size: 0.9375rem; color: var(--fg2); }
+    /* Yellow is the agent's mark: what the agent wrote sits on --hl. */
+    .card-review { margin-top: 16px; padding: 12px 16px; background: var(--hl); border-radius: var(--r);
+      font-size: 0.875rem; line-height: 1.6; }
+    .card-review-label { font-size: 0.75rem; font-weight: 700; margin-bottom: 4px; }
+    .session-id { margin-top: 12px; }
+    .session-id code { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .result-msg { padding: 10px 14px; border-radius: var(--r); font-size: 0.875rem; }
+    .result-msg.ok { background: var(--passbg); color: var(--pass); }
+    .result-msg.err { background: var(--failbg); color: var(--fail); }
+    .card-actions .btn, .card-actions .result-msg { flex: 1; }
+    .empty-state, .loading { text-align: center; padding: 64px 24px; color: var(--muted); font-size: 0.875rem; }
+    .empty-state h3 { font-size: 1rem; color: var(--fg); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-inner">
+      <h1><mark>Expense</mark> approvals</h1>
+      <div id="count-badge" style="display:none" class="badge">
+        <span class="dot"></span>
+        <span id="count-text">0 pending</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="toolbar">
+      <p id="toolbar-text">Loading expenses...</p>
+      <button type="button" class="btn" onclick="loadPending()">Refresh</button>
+    </div>
+    <div id="pending-list">
+      <div class="loading">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    // floci-gcp serves a service under a path prefix, so keep it. At the root it is empty.
+    const BASE = window.location.pathname.replace(/\/(approval)?\/?$/, "");
+    const APP = 'expense_agent';
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    }
+
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+      }).format(amount);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      try {
+        return new Date(`${dateStr}T00:00:00`).toLocaleDateString('en-US', {
+          month: 'short', day: 'numeric', year: 'numeric'
+        });
+      } catch { return dateStr; }
+    }
+
+    async function loadPending() {
+      const el = document.getElementById('pending-list');
+      const badge = document.getElementById('count-badge');
+      const countText = document.getElementById('count-text');
+      const toolbarText = document.getElementById('toolbar-text');
+
+      el.innerHTML = '<div class="loading">Loading...</div>';
+
+      try {
+        const res = await fetch(`${BASE}/pending-approvals`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const items = await res.json();
+
+        if (items.length === 0) {
+          badge.style.display = 'none';
+          toolbarText.textContent = 'No expenses require your attention.';
+          el.innerHTML = `
+            <div class="empty-state">
+                <h3>All clear</h3>
+              <p>No expenses pending approval.</p>
+            </div>`;
+          return;
+        }
+
+        badge.style.display = 'inline-flex';
+        countText.textContent = `${items.length} pending`;
+        toolbarText.textContent = `${items.length} expense${items.length > 1 ? 's' : ''} waiting for your review.`;
+
+        el.innerHTML = items.map(item => {
+          const p = item.payload || {};
+          const amount = formatCurrency(p.amount || 0);
+          const date = formatDate(p.date);
+          const review = item.review || '';
+
+          return `
+          <div class="card" id="card-${item.session_id}">
+            <div class="card-header">
+              <span class="card-amount">${amount}</span>
+              <span class="card-status-badge">Pending Review</span>
+            </div>
+            <div class="card-meta">
+              <div class="card-meta-row">
+                <span class="meta-item"><strong>${esc(p.submitter || 'Unknown')}</strong></span>
+                <span class="meta-item">${esc(p.category || 'Uncategorized')}</span>
+                ${date ? `<span class="meta-item">${esc(date)}</span>` : ''}
+              </div>
+            </div>
+            ${p.description ? `<div class="card-description">${esc(p.description)}</div>` : ''}
+            ${review ? `
+              <div class="card-review">
+                <div class="card-review-label">Agent review</div>
+                ${esc(review)}
+              </div>
+            ` : ''}
+            <div class="session-id">
+              <code>Session: ${item.session_id}</code>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-approve" onclick="decide('${item.user_id}', '${item.session_id}', '${item.interrupt_id}', 'approve')">Approve</button>
+              <button type="button" class="btn btn-reject" onclick="decide('${item.user_id}', '${item.session_id}', '${item.interrupt_id}', 'reject')">Reject</button>
+            </div>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        el.innerHTML = `
+          <div class="empty-state">
+            <h3>Connection error</h3>
+            <p>${esc(e.message)}</p>
+          </div>`;
+      }
+    }
+
+    // biome-ignore lint/correctness/noUnusedVariables: the buttons call it from onclick
+    async function decide(userId, sessionId, interruptId, decision) {
+      const card = document.getElementById(`card-${sessionId}`);
+      const buttons = card.querySelectorAll('.btn-approve, .btn-reject');
+      buttons.forEach(b => { b.disabled = true; });
+
+      try {
+        const res = await fetch(`${BASE}/approve`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appName: APP,
+            userId: userId,
+            sessionId: sessionId,
+            newMessage: {
+              role: 'user',
+              parts: [{
+                functionResponse: {
+                  id: interruptId,
+                  name: 'adk_request_input',
+                  response: { result: JSON.stringify({ decision: decision }) }
+                }
+              }]
+            }
+          })
+        });
+
+        const actionsDiv = card.querySelector('.card-actions');
+        const statusBadge = card.querySelector('.card-status-badge');
+
+        if (res.ok) {
+          const events = await res.json();
+          const lastEvent = events[events.length - 1];
+          const agentMessage = lastEvent?.output?.message
+            || `Expense ${decision === 'approve' ? 'approved' : 'rejected'}.`;
+
+          const msgClass = decision === 'approve' ? 'ok' : 'err';
+          actionsDiv.innerHTML = `<div class="result-msg ${msgClass}">${esc(agentMessage)}</div>`;
+          statusBadge.textContent = decision === 'approve' ? 'Approved' : 'Rejected';
+          const tone = decision === 'approve' ? 'pass' : 'fail';
+          statusBadge.style.background = `var(--${tone}bg)`;
+          statusBadge.style.color = `var(--${tone})`;
+          statusBadge.style.borderColor = `var(--${tone})`;
+
+          // Update count
+          const countText = document.getElementById('count-text');
+          const currentCount = parseInt(countText.textContent, 10) - 1;
+          if (currentCount <= 0) {
+            document.getElementById('count-badge').style.display = 'none';
+            document.getElementById('toolbar-text').textContent = 'No expenses require your attention.';
+          } else {
+            countText.textContent = `${currentCount} pending`;
+          }
+        } else {
+          const err = await res.text();
+          actionsDiv.innerHTML += `<div class="result-msg err">Error: ${esc(err)}</div>`;
+          buttons.forEach(b => { b.disabled = false; });
+        }
+      } catch (e) {
+        const actionsDiv = card.querySelector('.card-actions');
+        actionsDiv.innerHTML += `<div class="result-msg err">Network error: ${esc(e.message)}</div>`;
+        buttons.forEach(b => { b.disabled = false; });
+      }
+    }
+
+    loadPending();
+  </script>
+</body>
+</html>

@@ -1,7 +1,16 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "files": {
-    "includes": ["**", "!langfuse", "!**/.next", "!**/node_modules", "!**/next-env.d.ts", "!**/*.md"]
+    "includes": [
+      "**",
+      "!langfuse",
+      "!**/.next",
+      "!**/node_modules",
+      "!**/.venv",
+      "!**/.playwright-cli",
+      "!**/next-env.d.ts",
+      "!**/*.md"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
