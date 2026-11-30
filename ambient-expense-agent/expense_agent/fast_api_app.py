@@ -35,6 +35,7 @@ from dotenv import load_dotenv
 from google.adk.cli.fast_api import get_fast_api_app
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
+from starlette.responses import Response
 
 # The ADK needs the project root as agents_dir so it discovers
 # expense_agent/ as an agent package (contains agent.py + __init__.py).
@@ -58,6 +59,40 @@ app = get_fast_api_app(
     trigger_sources=["pubsub"],
     trigger_auth_verifier=verify_trigger,
 )
+
+
+# Message key -> finished. Kept in memory, like the sessions.
+_messages: dict[tuple[str, str], bool] = {}
+
+
+@app.middleware("http")
+async def run_each_message_once(request: Request, call_next):  # type: ignore[no-untyped-def]
+    """Run each Pub/Sub message once.
+
+    Pub/Sub delivers at least once. floci also resends a message after 10
+    seconds without an answer, and a model review can take longer.
+    """
+    if request.method != "POST" or not request.url.path.endswith("/trigger/pubsub"):
+        return await call_next(request)
+    try:
+        body = json.loads(await request.body())
+        key = (str(body["subscription"]), str(body["message"]["messageId"]))
+    except (ValueError, KeyError, TypeError):
+        return await call_next(request)
+    if key in _messages:
+        # Finished: acknowledge it. Still running: refuse, so it returns if that run fails.
+        return Response(status_code=200 if _messages[key] else 429)
+    _messages[key] = False
+    done = False
+    try:
+        response = await call_next(request)
+        done = response.status_code < 300
+        return response
+    finally:
+        if done:
+            _messages[key] = True
+        else:
+            del _messages[key]
 
 
 @app.middleware("http")
