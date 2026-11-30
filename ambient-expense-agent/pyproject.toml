@@ -1,0 +1,23 @@
+[project]
+name = "ambient-expense-agent"
+version = "0.1.0"
+description = "Expense approvals with a Google ADK graph, Claude and a human in the loop."
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "google-adk==2.15.1",
+    "anthropic==2.14.0",
+    "fastapi==0.165.0",
+    "uvicorn==0.55.0",
+    "httpx==0.29.0",
+    "python-dotenv==1.2.4",
+    "google-auth==2.63.1",
+    "requests==2.34.2",
+]
+
+[dependency-groups]
+deploy = ["google-cloud-pubsub==2.44.0"]
+
+[tool.uv]
+package = false
+default-groups = ["deploy"]

@@ -44,6 +44,9 @@ Each rule below is enforced by `bun run check` (scripts named in brackets) unles
 registry ships it. The size and colour rules skip it (`check-structure.ts`), and Biome turns off five lint
 rules for it (`biome.json`), so an update from LiveKit stays a copy, not a hand merge. Every other rule applies.
 
+`ambient-expense-agent/` is one Python example (Google ADK). It is not a product, so `bun run check` covers only
+its prose and its web files. Its proof is `uv run deploy.py`, run by hand with a real key.
+
 ## Older versions
 
 The Python demos are kept at the `v1-python` tag.

@@ -29,6 +29,8 @@ This repo is where you see those ideas working together in a product.
 | 13 | [Marketplace analyst](13-marketplace-analyst/README.md) | Answer a marketplace team's questions with SQL over its own orders, without sending a row to the model. | rag, multi-agent, graph, boundary, evals |
 <!-- products:end -->
 
+One more example is in Python: the [ambient expense agent](ambient-expense-agent/README.md), a Google ADK graph that deploys to a local Google Cloud.
+
 ## How each product folder is laid out
 
 Every product folder has the same shape. Once you have read one, you know where everything is in the others.
