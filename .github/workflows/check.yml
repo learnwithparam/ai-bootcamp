@@ -31,6 +31,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
+      - uses: astral-sh/setup-uv@v7
       - run: bun install --frozen-lockfile
       - run: bun scripts/migrate.ts
       # The rules tests read real seeded data: the Northwind orders, the live catalog, the registered CLI and the legal intake checkpoint tables and the marketplace's records.
