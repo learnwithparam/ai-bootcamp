@@ -11,6 +11,7 @@ const steps: [string, () => Promise<unknown>][] = [
   ["Products", () => $`bun scripts/check-products.ts`],
   ["Prose", () => $`bun scripts/check-prose.ts`],
   ["Syllabus", () => $`bun scripts/check-syllabus.ts`],
+  ["Expense approval", () => $`uv run --locked --directory ambient-expense-agent pytest -q`],
   [
     "Tests",
     () => $`bun test --path-ignore-patterns '**/agent.test.ts' --path-ignore-patterns '**/e2e.test.ts'`,

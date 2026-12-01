@@ -18,7 +18,7 @@ Serves the approval HTML and queries the backend's built-in ADK session
 APIs to find expenses pending human approval:
 
 - ``GET /pending-approvals`` → queries ADK session APIs on the backend
-- ``POST /approve`` → backend ``POST /run`` (resumes HITL workflow)
+- ``POST /approve`` → checks the claim is waiting, then backend ``POST /run``
 
 On Cloud Run, uses ID tokens for service-to-service authentication.
 Locally, calls the backend directly without auth.
@@ -28,13 +28,15 @@ import asyncio
 import json
 import logging
 import os
+from typing import Literal
 from urllib.parse import quote
 
 import httpx
 import uvicorn
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
 
 logger = logging.getLogger(__name__)
 
@@ -167,9 +169,7 @@ async def pending_approvals():
                 )
                 return r.json() if r.status_code == 200 else None
 
-            full_sessions = await asyncio.gather(
-                *(fetch_session(sid) for sid in ids)
-            )
+            full_sessions = await asyncio.gather(*(fetch_session(sid) for sid in ids))
 
             pending = []
             for session in full_sessions:
@@ -184,16 +184,40 @@ async def pending_approvals():
         return []
 
 
+class Decision(BaseModel):
+    """All the browser may send. The server builds the rest."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")
+    decision: Literal["approve", "reject"]
+
+
 @app.post("/approve")
-async def approve(request: Request):
-    """Proxy an approval/rejection decision to the backend's POST /run."""
-    body = await request.json()
+async def approve(choice: Decision):
+    """Answer one waiting claim. A claim that is not waiting is refused."""
+    user_id = PUBSUB_SUBSCRIPTION
     headers = await _get_auth_headers()
-    headers["Content-Type"] = "application/json"
+    session_url = f"{BACKEND_URL}/apps/{APP_NAME}/users/{quote(user_id, safe='')}/sessions/{choice.session_id}"
     async with httpx.AsyncClient() as client:
-        resp = await client.post(
-            f"{BACKEND_URL}/run", json=body, headers=headers, timeout=30.0
-        )
+        found = await client.get(session_url, headers=headers, timeout=15.0)
+        waiting = _extract_pending_approval(found.json(), user_id) if found.status_code == 200 else None
+        if not waiting:
+            raise HTTPException(status_code=404, detail="No claim is waiting under that id.")
+        answer = {
+            "id": waiting["interrupt_id"],
+            "name": "adk_request_input",
+            "response": {"result": json.dumps({"decision": choice.decision})},
+        }
+        body = {
+            "appName": APP_NAME,
+            "userId": user_id,
+            "sessionId": choice.session_id,
+            "newMessage": {"role": "user", "parts": [{"functionResponse": answer}]},
+        }
+        resp = await client.post(f"{BACKEND_URL}/run", json=body, headers=headers, timeout=30.0)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=502, detail="The agent did not accept the decision.")
     return resp.json()
 
 
@@ -207,7 +231,5 @@ if __name__ == "__main__":
     #     .env alongside a distinct PORT for the backend to keep the two
     #     services on separate ports. Default 8081 preserves the original
     #     behaviour for a plain `make dev-frontend` with no env config.
-    port = int(
-        os.environ.get("FRONTEND_PORT") or os.environ.get("PORT", "8081")
-    )
+    port = int(os.environ.get("FRONTEND_PORT") or os.environ.get("PORT", "8081"))
     uvicorn.run(app, host="0.0.0.0", port=port)  # noqa: S104

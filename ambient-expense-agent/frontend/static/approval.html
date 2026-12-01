@@ -101,7 +101,6 @@
   <script>
     // floci-gcp serves a service under a path prefix, so keep it. At the root it is empty.
     const BASE = window.location.pathname.replace(/\/(approval)?\/?$/, "");
-    const APP = 'expense_agent';
 
     function esc(value) {
       return String(value ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -181,8 +180,8 @@
               <code>Session: ${item.session_id}</code>
             </div>
             <div class="card-actions">
-              <button type="button" class="btn btn-approve" onclick="decide('${item.user_id}', '${item.session_id}', '${item.interrupt_id}', 'approve')">Approve</button>
-              <button type="button" class="btn btn-reject" onclick="decide('${item.user_id}', '${item.session_id}', '${item.interrupt_id}', 'reject')">Reject</button>
+              <button type="button" class="btn btn-approve" onclick="decide('${item.session_id}', 'approve')">Approve</button>
+              <button type="button" class="btn btn-reject" onclick="decide('${item.session_id}', 'reject')">Reject</button>
             </div>
           </div>`;
         }).join('');
@@ -196,7 +195,7 @@
     }
 
     // biome-ignore lint/correctness/noUnusedVariables: the buttons call it from onclick
-    async function decide(userId, sessionId, interruptId, decision) {
+    async function decide(sessionId, decision) {
       const card = document.getElementById(`card-${sessionId}`);
       const buttons = card.querySelectorAll('.btn-approve, .btn-reject');
       buttons.forEach(b => { b.disabled = true; });
@@ -205,21 +204,7 @@
         const res = await fetch(`${BASE}/approve`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            appName: APP,
-            userId: userId,
-            sessionId: sessionId,
-            newMessage: {
-              role: 'user',
-              parts: [{
-                functionResponse: {
-                  id: interruptId,
-                  name: 'adk_request_input',
-                  response: { result: JSON.stringify({ decision: decision }) }
-                }
-              }]
-            }
-          })
+          body: JSON.stringify({ session_id: sessionId, decision: decision })
         });
 
         const actionsDiv = card.querySelector('.card-actions');

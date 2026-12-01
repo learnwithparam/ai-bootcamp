@@ -189,7 +189,7 @@ Then open http://localhost:8081/approval.
 This is a demo on your own machine. These are left out on purpose:
 
 - The approval page has no sign-in. Anyone who can open it can approve.
-- Its `/approve` route passes the request to the agent as it is. A real page checks who asks, then builds the request itself.
+- Its `/approve` route takes a claim id and a choice, and builds the request itself. A real page also checks who asks.
 - Pub/Sub sends the token in the address, so the agent's request log shows it. A real deploy checks a signed identity token.
 - Sessions live in memory, so a restart forgets waiting expenses.
 - floci ignores the dead letter limit. If the agent fails, say the model is down, the message comes back until it succeeds.

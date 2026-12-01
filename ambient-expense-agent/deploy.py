@@ -168,17 +168,7 @@ def pending(submitter: str) -> dict | None:
 
 def decide(item: dict, decision: str) -> str:
     """Send the same body the approval page sends, and return the agent's final status."""
-    answer = {
-        "id": item["interrupt_id"],
-        "name": "adk_request_input",
-        "response": {"result": json.dumps({"decision": decision})},
-    }
-    body = {
-        "appName": "expense_agent",
-        "userId": item["user_id"],
-        "sessionId": item["session_id"],
-        "newMessage": {"role": "user", "parts": [{"functionResponse": answer}]},
-    }
+    body = {"session_id": item["session_id"], "decision": decision}
     events = httpx.post(f"{outside(FRONTEND)}/approve", json=body, timeout=60).json()
     return events[-1]["output"]["status"]
 
