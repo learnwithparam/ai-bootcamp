@@ -42,39 +42,9 @@ export const SIMPLER_WORDS = {
 };
 
 const NUMBER_WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve";
-const BANNED_HEADINGS = new Set([
-  "introduction",
-  "overview",
-  "background",
-  "notes",
-  "misc",
-  "details",
-  "more",
-]);
+const BANNED_HEADINGS = new Set(["introduction", "overview", "background", "notes", "misc", "details", "more"]);
 // Product and brand names keep their capital letter in sentence case.
-const PROPER_NOUNS = new Set([
-  "Claude",
-  "Temporal",
-  "Presidio",
-  "Playwright",
-  "Monday",
-  "Langfuse",
-  "Inspect",
-  "Graphiti",
-  "Google",
-  "Conftest",
-  "Cloud",
-  "Cedar",
-  "Agents",
-  "Build",
-  "Mondays",
-  "Tuesdays",
-  "Wednesdays",
-  "Thursdays",
-  "Fridays",
-  "Saturdays",
-  "Sundays",
-]);
+const PROPER_NOUNS = new Set(["Claude", "Temporal", "Presidio", "Playwright", "Monday", "Langfuse", "Inspect", "Graphiti", "Google", "Conftest", "Cloud", "Cedar", "Agents", "Build", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"]);
 
 // The fence that a line opens or closes a code block with, or "" for any other line.
 const fenceOn = (line) => line.trim().match(/^`{3,}/)?.[0] ?? "";
@@ -108,10 +78,8 @@ export function codeBlocks(markdown) {
   lines.forEach((line, index) => {
     const before = openFence;
     openFence = openFenceAfter(line, openFence);
-    if (before === "" && openFence !== "")
-      current = { info: line.trim().replace(/^`+/, "").trim(), body: [], start: index };
-    else if (before !== "" && openFence === "")
-      blocks.push({ ...current, body: current.body.join("\n"), endLine: index });
+    if (before === "" && openFence !== "") current = { info: line.trim().replace(/^`+/, "").trim(), body: [], start: index };
+    else if (before !== "" && openFence === "") blocks.push({ ...current, body: current.body.join("\n"), endLine: index });
     else if (before !== "") current.body.push(line);
   });
   return blocks;
@@ -160,8 +128,7 @@ const sentencesOfPage = (markdown) => sentencesOf(proseOf(markdown));
 export function w1Grade(markdown, limit = TEACH_GRADE) {
   const sentences = sentencesOfPage(markdown);
   const grade = readingGrade(sentences);
-  if (sentences.length >= 5 && grade > limit)
-    return [`W1 reading grade ${grade.toFixed(1)}, above ${limit}; use shorter words`];
+  if (sentences.length >= 5 && grade > limit) return [`W1 reading grade ${grade.toFixed(1)}, above ${limit}; use shorter words`];
   return [];
 }
 
@@ -169,10 +136,7 @@ export function w1Grade(markdown, limit = TEACH_GRADE) {
 export function w2Sentences(markdown) {
   return sentencesOfPage(markdown)
     .filter((sentence) => wordsOf(sentence).length > LONGEST_SENTENCE)
-    .map(
-      (sentence) =>
-        `W2 ${wordsOf(sentence).length}-word sentence "${sentence.split(" ").slice(0, 8).join(" ")}..."; split it`,
-    );
+    .map((sentence) => `W2 ${wordsOf(sentence).length}-word sentence "${sentence.split(" ").slice(0, 8).join(" ")}..."; split it`);
 }
 
 // W3: paragraph length. A paragraph ends at a blank line, a heading, a table row, the next list item
@@ -189,7 +153,8 @@ export function w3Paragraphs(markdown) {
     else if (/^\*\*[^*]+:\*\*/.test(line.trim())) {
       flush();
       current.push(line);
-    } else if (/^\s*([-*]|\d+[.)])\s/.test(line)) {
+    }
+    else if (/^\s*([-*]|\d+[.)])\s/.test(line)) {
       flush();
       current.push(line);
     } else current.push(line);
@@ -198,10 +163,7 @@ export function w3Paragraphs(markdown) {
   const problems = [];
   for (const block of blocks) {
     const count = sentencesOf(proseOf(block)).length;
-    if (count > LONGEST_PARAGRAPH)
-      problems.push(
-        `W3 paragraph of ${count} sentences starts "${block.trim().slice(0, 40)}"; keep it to ${LONGEST_PARAGRAPH}`,
-      );
+    if (count > LONGEST_PARAGRAPH) problems.push(`W3 paragraph of ${count} sentences starts "${block.trim().slice(0, 40)}"; keep it to ${LONGEST_PARAGRAPH}`);
   }
   return problems;
 }
@@ -212,8 +174,7 @@ export function w5SimplerWords(markdown) {
   const problems = [];
   for (const [hardWord, simpler] of Object.entries(SIMPLER_WORDS)) {
     const escaped = hardWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (new RegExp(`[^a-z]${escaped}(?![a-z])`).test(lowerProse))
-      problems.push(`W5 "${hardWord.trim()}": write ${simpler}`);
+    if (new RegExp(`[^a-z]${escaped}(?![a-z])`).test(lowerProse)) problems.push(`W5 "${hardWord.trim()}": write ${simpler}`);
   }
   return problems;
 }
@@ -221,13 +182,9 @@ export function w5SimplerWords(markdown) {
 // W6: passive voice. At most 1 in 10 sentences has a form of "be" and then a word ending in -ed.
 export function w6Passive(markdown) {
   const sentences = sentencesOfPage(markdown);
-  const passive = sentences.filter((sentence) =>
-    /\b(is|are|was|were|be|been|being)\s+(\w+ly\s+)?(?!need|speed|seed|feed|embed)\w{2,}ed\b/i.test(sentence),
-  );
+  const passive = sentences.filter((sentence) => /\b(is|are|was|were|be|been|being)\s+(\w+ly\s+)?(?!need|speed|seed|feed|embed)\w{2,}ed\b/i.test(sentence));
   if (passive.length * 10 > sentences.length) {
-    return [
-      `W6 ${passive.length} of ${sentences.length} sentences are passive, for example "${passive[0].split(" ").slice(0, 8).join(" ")}..."; name who acts`,
-    ];
+    return [`W6 ${passive.length} of ${sentences.length} sentences are passive, for example "${passive[0].split(" ").slice(0, 8).join(" ")}..."; name who acts`];
   }
   return [];
 }
@@ -243,25 +200,15 @@ export function headingTexts(markdown) {
 export function w7w8Headings(markdown) {
   const problems = [];
   for (const heading of headingTexts(markdown)) {
-    const words = heading
-      .replace(/`[^`]*`/g, "")
-      .split(/\s+/)
-      .filter(Boolean);
-    if (BANNED_HEADINGS.has(heading.toLowerCase()))
-      problems.push(`W7 heading "${heading}" does not name a job`);
+    const words = heading.replace(/`[^`]*`/g, "").split(/\s+/).filter(Boolean);
+    if (BANNED_HEADINGS.has(heading.toLowerCase())) problems.push(`W7 heading "${heading}" does not name a job`);
     if (/\.$/.test(heading)) problems.push(`W8 heading "${heading}" ends with a period`);
-    const capitalised = words
-      .slice(1)
-      .filter((word) => /^[A-Z][a-z]+$/.test(word) && !PROPER_NOUNS.has(word));
-    if (capitalised.length)
-      problems.push(`W8 heading "${heading}" is not sentence case: ${capitalised.join(", ")}`);
+    const capitalised = words.slice(1).filter((word) => /^[A-Z][a-z]+$/.test(word) && !PROPER_NOUNS.has(word));
+    if (capitalised.length) problems.push(`W8 heading "${heading}" is not sentence case: ${capitalised.join(", ")}`);
     // A count starts the heading ("Two checks") or uses digits ("3 steps"). "One job" mid-heading is not a count.
     const count = new RegExp(`^(\\d+|${NUMBER_WORDS})\\s+[a-z]|\\d+\\s+[a-z]`, "i");
     if (count.test(heading)) problems.push(`W8 heading "${heading}" has a count`);
-    const ordinal = new RegExp(
-      `\\b(lab|part|step|week|day|module|session|stage)\\s+(\\d+|${NUMBER_WORDS})\\b|^(first|second|third|fourth|fifth)\\b`,
-      "i",
-    );
+    const ordinal = new RegExp(`\\b(lab|part|step|week|day|module|session|stage)\\s+(\\d+|${NUMBER_WORDS})\\b|^(first|second|third|fourth|fifth)\\b`, "i");
     if (ordinal.test(heading)) problems.push(`W8 heading "${heading}" has an ordinal label`);
   }
   return problems;
@@ -277,12 +224,7 @@ export function w10Expect(markdown) {
   const lines = markdown.split("\n");
   return codeBlocks(markdown)
     .filter((block) => /^(bash|sh|shell)\b/.test(block.info))
-    .filter(
-      (block) =>
-        !(lines.slice(block.endLine + 1).find((line) => line.trim() !== "") ?? "")
-          .trim()
-          .startsWith("Expect:"),
-    )
+    .filter((block) => !(lines.slice(block.endLine + 1).find((line) => line.trim() !== "") ?? "").trim().startsWith("Expect:"))
     .map((block) => `W10 the bash block at line ${block.start + 1} has no Expect: line after it`);
 }
 
@@ -291,10 +233,8 @@ export function w11Links(markdown) {
   const problems = [];
   const text = linesOutsideCode(markdown).join("\n");
   for (const [, label] of text.matchAll(/\[([^\]]*)\]\([^)]*\)/g)) {
-    if (/^(here|click here|this link|link|this page)$/i.test(label.trim()))
-      problems.push(`W11 link text "${label}" says nothing about the target`);
-    if (/^(https?:\/\/|www\.)/i.test(label.trim()))
-      problems.push(`W11 a bare URL is the link text: ${label}`);
+    if (/^(here|click here|this link|link|this page)$/i.test(label.trim())) problems.push(`W11 link text "${label}" says nothing about the target`);
+    if (/^(https?:\/\/|www\.)/i.test(label.trim())) problems.push(`W11 a bare URL is the link text: ${label}`);
   }
   return problems;
 }
@@ -302,16 +242,12 @@ export function w11Links(markdown) {
 // W12: no direction words for page parts.
 export function w12Directions(markdown) {
   const prose = proseOf(markdown).toLowerCase();
-  return [...new Set(prose.match(/\b(above|below|on the left|on the right)\b/g) ?? [])].map(
-    (word) => `W12 direction word "${word}"`,
-  );
+  return [...new Set(prose.match(/\b(above|below|on the left|on the right)\b/g) ?? [])].map((word) => `W12 direction word "${word}"`);
 }
 
 // W13: a teaching page shows an example.
 export function w13Example(markdown) {
-  return /\bfor example\b/i.test(markdown)
-    ? []
-    : ['W13 no "For example": show one real case, not only the rule'];
+  return /\bfor example\b/i.test(markdown) ? [] : ['W13 no "For example": show one real case, not only the rule'];
 }
 
 // W14 (warning): a comment that only repeats the identifiers on the next line.
@@ -324,14 +260,8 @@ export function w14Comments(markdown) {
       const next = lines.slice(index + 1).find((candidate) => candidate.trim() !== "");
       if (!comment || !next) return;
       const words = comment.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-      const identifiers = new Set(
-        next
-          .replace(/([a-z])([A-Z])/g, "$1 $2")
-          .toLowerCase()
-          .match(/[a-z0-9]+/g) ?? [],
-      );
-      if (words.length >= 3 && words.every((word) => identifiers.has(word)))
-        warnings.push(`W14 comment "${comment}" repeats the next line; say why`);
+      const identifiers = new Set(next.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[a-z0-9]+/g) ?? []);
+      if (words.length >= 3 && words.every((word) => identifiers.has(word))) warnings.push(`W14 comment "${comment}" repeats the next line; say why`);
     });
   }
   return warnings;
