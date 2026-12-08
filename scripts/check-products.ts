@@ -2,23 +2,13 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCTS, type Product } from "@bootcamp/products";
 
-// Each product is a complete learner page plus the code it describes.
-// This check fails when a page section, a screenshot, a test or a file in the reading list is missing,
+// Each product is a complete lesson page plus the code it describes.
+// This check fails when the lesson, a screenshot, a test or a file in the code pointer is missing,
 // and when the root README's product table drifts from packages/products/products.ts.
 
-export const SECTIONS = [
-  "Why",
-  "Goal",
-  "Who uses it",
-  "Before you start",
-  "Run it",
-  "What you will see",
-  "How it works",
-  "Try these",
-  "Read the code",
-  "Prove it",
-  "Learn the idea in depth",
-];
+// The five parts of a lesson page are checked by learner-clarity.mjs (the "Learner pages" step of the gate).
+// This file checks what that one cannot: the page exists, its pictures and files exist, and the README links to it.
+export const lessonPath = (product: Product) => `docs/learner/${product.folder}.md`;
 
 const REQUIRED_FILES = [
   "README.md",
@@ -28,36 +18,38 @@ const REQUIRED_FILES = [
   "tests/e2e.test.ts",
 ];
 
-function section(readme: string, title: string): string {
-  const start = readme.indexOf(`\n## ${title}\n`);
+// The text of one "## Heading" part of a lesson page, without the heading.
+function part(page: string, heading: string): string {
+  const start = page.indexOf(`\n## ${heading}\n`);
   if (start < 0) return "";
-  const next = readme.indexOf("\n## ", start + 4);
-  return readme.slice(start, next < 0 ? undefined : next);
+  const next = page.indexOf("\n## ", start + 4);
+  return page.slice(start, next < 0 ? undefined : next);
 }
 
-function checkReadme(product: Product): string[] {
-  const path = join(product.folder, "README.md");
-  if (!existsSync(path)) return [];
-  const readme = readFileSync(path, "utf8");
-  const problems = SECTIONS.filter((title) => !section(readme, title)).map(
-    (title) => `${path}: missing the section "## ${title}".`,
-  );
-  if (!section(readme, "Try these").includes("Expect:")) {
-    problems.push(`${path}: each prompt in "Try these" needs an Expect: line.`);
+function checkLesson(product: Product): string[] {
+  const path = lessonPath(product);
+  if (!existsSync(path)) return [`${path}: the lesson page is missing.`];
+  const page = readFileSync(path, "utf8");
+  const problems: string[] = [];
+  if (!readFileSync(join(product.folder, "README.md"), "utf8").includes(`(../${path})`)) {
+    problems.push(`${product.folder}/README.md: link to ${path}.`);
   }
-  for (const [, image] of readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
-    if (image && !existsSync(join(product.folder, image)))
+  if (!part(page, "3. Hands-On Steps").includes("Expect:")) {
+    problems.push(`${path}: each step in part 3 needs an Expect: line.`);
+  }
+  for (const [, image] of page.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+    if (image && !existsSync(join("docs/learner", image)))
       problems.push(`${path}: image ${image} does not exist.`);
   }
-  if (!/!\[[^\]]*\]\(screenshots\//.test(section(readme, "What you will see"))) {
-    problems.push(`${path}: "What you will see" needs a real screenshot from screenshots/.`);
+  if (!/!\[[^\]]*\]\([^)]*screenshots\//.test(part(page, "2. Picture & Mental Model"))) {
+    problems.push(`${path}: part 2 needs a real screenshot from screenshots/.`);
   }
-  // The reading list names files as `agent/agent.ts` or `agent/agent.ts:12`.
-  for (const [, file] of section(readme, "Read the code").matchAll(
+  // The code pointer names files as `agent/agent.ts` or `agent/agent.ts:12`.
+  for (const [, file] of part(page, "4. Code Pointer").matchAll(
     /`([\w./-]+\.(?:ts|tsx|md|css))(?::\d+)?`/g,
   )) {
     if (file && !existsSync(join(product.folder, file)))
-      problems.push(`${path}: reading list names ${file}, which does not exist.`);
+      problems.push(`${path}: code pointer names ${file}, which does not exist.`);
   }
   return problems;
 }
@@ -80,7 +72,7 @@ function checkProduct(product: Product): string[] {
   const missing = required.filter((file) => !existsSync(join(product.folder, file)));
   return [
     ...missing.map((file) => `${product.folder}: missing ${file}.`),
-    ...checkReadme(product),
+    ...checkLesson(product),
     ...checkE2e(product),
   ];
 }
@@ -98,7 +90,7 @@ const TABLE_END = "<!-- products:end -->";
 export function productTable(): string {
   const rows = PRODUCTS.map(
     (product) =>
-      `| ${Number(product.folder.slice(0, 2))} | [${product.title}](${product.folder}/README.md) | ${product.job} | ${product.ideas.join(", ")} |`,
+      `| ${Number(product.folder.slice(0, 2))} | [${product.title}](docs/learner/${product.folder}.md) | ${product.job} | ${product.ideas.join(", ")} |`,
   );
   return [
     TABLE_START,

@@ -31,7 +31,7 @@ export type Syllabus = {
   tree: { modules: Module[] };
 };
 
-// The text of one "## Heading" section, without the heading.
+// The text of one "## Heading" section of a lesson page, without the heading.
 export function section(readme: string, heading: string): string {
   const lines = readme.split("\n");
   const start = lines.findIndex((line) => line.trim() === `## ${heading}`);
@@ -49,24 +49,26 @@ function shorten(text: string): string {
   return cut.slice(0, cut.lastIndexOf("\n\n")).trim();
 }
 
-export function readingBody(readme: string): string {
-  const why = section(readme, "Why");
-  const goal = section(readme, "Goal");
-  return shorten([why && `## Why\n\n${why}`, goal && `## Goal\n\n${goal}`].filter(Boolean).join("\n\n"));
+// The reading is part 1 of the lesson page: the problem and the goal.
+export function readingBody(lesson: string): string {
+  const hook = section(lesson, "1. Hook & Goal");
+  return shorten(hook && `## The problem and the goal\n\n${hook}`);
 }
 
 function readingMinutes(body: string): number {
   return Math.max(5, Math.ceil(body.split(/\s+/).length / WORDS_PER_MINUTE));
 }
 
-// An hour to read and run a product, plus ten minutes for each step in its "Try these" list.
-function labMinutes(readme: string): number {
-  return 60 + 10 * (section(readme, "Try these").match(/^\d+\. /gm) ?? []).length;
+// An hour to read and run a product, plus ten minutes for each step after the three fixed ones
+// (get ready, run it, prove it) in part 3 of its lesson page.
+function labMinutes(lesson: string): number {
+  const steps = (section(lesson, "3. Hands-On Steps").match(/^### Step \d+:/gm) ?? []).length;
+  return 60 + 10 * Math.max(0, steps - 3);
 }
 
 function moduleFor(week: number, folder: string, slug: string, title: string): Module {
-  const readme = readFileSync(join(folder, "README.md"), "utf8");
-  const body = readingBody(readme);
+  const lesson = readFileSync(join("docs/learner", `${folder}.md`), "utf8");
+  const body = readingBody(lesson);
   const isSetup = week === 0;
   const unitKey = `${slug}-build`;
   return {
@@ -88,7 +90,7 @@ function moduleFor(week: number, folder: string, slug: string, title: string): M
             key: `${unitKey}-lab`,
             kind: "lab",
             title: isSetup ? "Run setup" : `Run and read the ${title.toLowerCase()}`,
-            minutes: isSetup ? 30 : labMinutes(readme),
+            minutes: isSetup ? 30 : labMinutes(lesson),
             lab: { slug, repo_path: folder },
             // Setup has no tests of its own. Every product has rules tests that run in the gate job.
             proof: isSetup ? { kind: "none" } : { kind: "github-check", check_name: CHECK_JOB },

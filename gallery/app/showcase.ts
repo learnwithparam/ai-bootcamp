@@ -7,10 +7,10 @@ const ROOT = join(process.cwd(), "..");
 
 export type Screenshot = { file: string; alt: string };
 
-// The first picture under "What you will see" in the product's README, so the README stays the one place it is chosen.
+// The first screenshot on the product's lesson page, so the lesson stays the one place it is chosen.
 export function firstScreenshot(product: Product): Screenshot | undefined {
-  const readme = readFileSync(join(ROOT, product.folder, "README.md"), "utf8");
-  const match = /!\[([^\]]*)\]\(screenshots\/([^)]+)\)/.exec(readme);
+  const readme = readFileSync(join(ROOT, "docs/learner", `${product.folder}.md`), "utf8");
+  const match = /!\[([^\]]*)\]\([^)]*screenshots\/([^)]+)\)/.exec(readme);
   return match ? { alt: match[1] ?? "", file: match[2] ?? "" } : undefined;
 }
 

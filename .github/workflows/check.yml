@@ -1,6 +1,7 @@
 name: check
 
-# Every pull request runs the gate: types, lint, structure, products, prose and the rules tests
+# Every pull request runs the gate: types, lint, structure, products, prose, the learner pages (five parts,
+# grade 6) and the rules tests
 # against a real Postgres. Tests that call the real model run nightly in proof.yml.
 
 on:
