@@ -1,7 +1,8 @@
 # AI Bootcamp
 
 AI products a learner can run, use and read, in TypeScript on Bun, Next.js and Postgres.
-Each numbered folder is one complete product. Its README is the learner page.
+Each numbered folder is one complete product. Its lesson page is `docs/learner/<folder>.md`.
+The folder's README holds only the run commands and a link to that page.
 
 ## Running it
 
@@ -27,9 +28,11 @@ Each rule below is enforced by `bun run check` (scripts named in brackets) unles
 - **One folder shape.** `agent/`, `rules/`, `db/`, `app/`, `components/`, `tests/`. Imports go
   `app → agent → rules/db`, `rules/` never imports the model, and products never import each other.
   Files stay under 200 lines and functions under 40 (`check-structure.ts`).
-- **The learner page is complete.** Every README has the sections from Why to Learn the idea in depth,
-  a "Who uses it" table, a screenshot that exists for every image, and a reading list of files that exist
-  (`check-products.ts`). The root product table is generated: `bun scripts/check-products.ts --write`.
+- **The learner page is complete.** Every lesson page in `docs/learner/` has the five parts, in order:
+  Hook & Goal, Picture & Mental Model, Hands-On Steps (each with an Expect line and a Fix if stuck line),
+  Code Pointer and Self-Check. It is grade 6 plain English with captioned pictures (`scripts/learner-clarity.mjs`,
+  copied byte for byte from teach). It has a screenshot that exists for every image and a code pointer of files
+  that exist (`check-products.ts`). The root product table is generated: `bun scripts/check-products.ts --write`.
 - **Products are listed once**, in `packages/products/products.ts`. Ports, folders and the table read it.
 - **Shared UI lives in `packages/ui`.** Form controls use its styles (`check-controls.ts`), and pages never
   show raw markdown or a raw tool id (`packages/ui/check-page.ts`, run by each product's e2e test).

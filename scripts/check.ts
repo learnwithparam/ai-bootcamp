@@ -10,6 +10,8 @@ const steps: [string, () => Promise<unknown>][] = [
   ["Structure", () => $`bun scripts/check-structure.ts`],
   ["Products", () => $`bun scripts/check-products.ts`],
   ["Prose", () => $`bun scripts/check-prose.ts`],
+  // Lesson pages: grade 6, short sentences, five parts with an Expect and a Fix line on every step.
+  ["Learner pages", () => $`bun scripts/learner-clarity.mjs`],
   ["Syllabus", () => $`bun scripts/check-syllabus.ts`],
   ["Expense approval", () => $`uv run --locked --directory ambient-expense-agent pytest -q`],
   [
