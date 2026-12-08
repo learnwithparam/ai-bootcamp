@@ -4,6 +4,8 @@
     "includes": [
       "**",
       "!langfuse",
+      "!scripts/learner-clarity.mjs",
+      "!scripts/plain-english.mjs",
       "!**/.next",
       "!**/node_modules",
       "!**/.venv",
