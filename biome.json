@@ -6,6 +6,7 @@
       "!langfuse",
       "!scripts/learner-clarity.mjs",
       "!scripts/plain-english.mjs",
+      "!scripts/app-hook.mjs",
       "!**/.next",
       "!**/node_modules",
       "!**/.venv",
