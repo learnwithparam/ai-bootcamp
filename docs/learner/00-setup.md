@@ -4,9 +4,9 @@ You set up once. Every product in this repo then runs with one command.
 
 ## 1. Hook & Goal
 
-**The problem:** each product calls a real model, saves to a real Postgres and records every run in Langfuse. Without the services running, a product fails on its first page.
+**The app:** AI Bootcamp is a gallery of AI products. Each product is a complete app, with a real model, a real database and real sign-in.
 
-Setup starts those services on your machine and creates the tables.
+**The problem:** A product answers a customer with a model. Later the customer disputes the answer, and nobody can tell which prompt, model or cost produced it. Setup starts the services that record every run.
 
 **Your goal:** run `bun run setup` once, then open the gallery at http://localhost:3100 and see the list of products.
 
