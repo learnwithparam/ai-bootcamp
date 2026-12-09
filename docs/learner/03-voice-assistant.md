@@ -6,7 +6,7 @@ It answers a physio clinic's phone, books callers into the real diary, and leave
 
 **The problem:** A small clinic misses calls while the receptionist is with a patient. Every missed call is a booking that goes elsewhere.
 
-A voice bot that books from one sentence will book the wrong day. It might mishear "Tuesday" as "Thursday".
+A voice bot that books from one sentence will book the wrong day. It can mishear "Tuesday" as "Thursday".
 
 A voice bot that decides the hours itself will book a Sunday the clinic is closed.
 
@@ -37,7 +37,7 @@ flowchart LR
 
 > **Shows:** A caller's press goes through the limits, then to a room and the worker. The worker's tools use the diary, and the transcript and cost reach the front desk.
 
-1. **A call takes its place before it rings.** `/api/call` counts the call under one lock. The limits are calls at once, minutes today and calls from this browser today. It counts the longest and most costly a call may be, then settles at what it really used.
+1. **A call takes its place before it rings.** `/api/call` counts the call under one lock. The limits are calls at once, minutes today and calls from this browser today. It counts the longest and most costly a call can be, then settles at what it really used.
 
 2. **The browser gets a pass to one room.** The pass lets it join that room for no longer than one call. The phone is LiveKit's own Agents UI from agent-starter-react, given this pass instead of the starter's token endpoint.
 
@@ -45,7 +45,7 @@ flowchart LR
 
 4. **Booking is three tools in order.** `find_slots` offers the time asked for or the nearest free ones. `hold_slot` holds it and returns the words to read back. `confirm_booking` refuses until the caller has spoken again.
 
-5. **The rules have the last word.** The hours, the slot length and how far ahead the phone may book are in `rules/clinic.ts`. A tool that says no tells the agent why, and the call goes on.
+5. **The rules have the last word.** The hours, the slot length and how far ahead the phone can book are in `rules/clinic.ts`. A tool that says no tells the agent why, and the call goes on.
 
 6. **One booking per slot is the database's rule.** The phone and the front desk book through the same `bookSlot`. A unique index decides who wins, not a read before the write.
 
@@ -139,7 +139,7 @@ Expect: the clinic page opens at http://localhost:3103 with the phone ready to c
 
 ### Step 3: Book a Tuesday at ten
 
-Say "I'd like an appointment next Tuesday at ten for my knee."
+Say "I want an appointment next Tuesday at ten for my knee."
 
 Expect: the agent offers ten, asks your name and number, reads them back, and books only after you say yes.
 
@@ -221,11 +221,11 @@ Read in this order. Each file is short.
 2. `agent/instructions.md` - the system prompt. It says how to speak on a phone, and to book in the same order every time.
 3. `agent/prompt.ts` - adds today's date, the hours, the team and the coming days to the instructions.
 4. `agent/tools.ts` and `agent/booking.ts` - the agent's tools on one call. Each answer is a sentence the agent can say.
-5. `rules/clinic.ts` - the hours, how long an appointment is, and how far ahead the phone may book.
-6. `rules/hold.ts` and `rules/identity.ts` - the read back, and why a held slot may not be booked yet. Also why a phone number alone never finds or cancels an appointment.
+5. `rules/clinic.ts` - the hours, how long an appointment is, and how far ahead the phone can book.
+6. `rules/hold.ts` and `rules/identity.ts` - the read back, and why a held slot cannot be booked yet. Also why a phone number alone never finds or cancels an appointment.
 7. `rules/slots.ts` and `rules/offer.ts` - which times exist, and which few to offer.
 8. `rules/time.ts` - clinic time, so ten o'clock means ten in London whatever the server's zone.
-9. `rules/limits.ts` and `rules/cost.ts` - what a call may use, and what it cost. No AI in these files.
+9. `rules/limits.ts` and `rules/cost.ts` - what a call can use, and what it cost. No AI in these files.
 10. `db/calls.ts` - the call ledger behind the limits, taken before the call and settled after.
 11. `db/diary.ts` - the diary and `bookSlot`, used by the phone and the front desk.
 12. `app/api/call/route.ts` - placing a call: the ledger, the room, the worker sent to it and the pass.

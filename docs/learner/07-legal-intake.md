@@ -166,7 +166,7 @@ Two end answered and one is declined. One waits for its letter to be approved. T
 
 Each conversation turn costs about $0.00015. Reading a request and drafting its letter costs about $0.0003.
 
-One visitor may send `LEGAL_INTAKE_TURNS_PER_VISITOR` messages in 24 hours. The `.env.example` file sets that to 60. One email may make 3 requests a day. The firm takes 200 requests a day in all.
+One visitor can send `LEGAL_INTAKE_TURNS_PER_VISITOR` messages in 24 hours. The `.env.example` file sets that to 60. One email can make 3 requests a day. The firm takes 200 requests a day in all.
 
 A visitor is counted by an address from one header. Your proxy sets that header, and `LEGAL_INTAKE_IP_HEADER` in `.env` names it. Any other header can be typed by the visitor, so it is never read.
 
@@ -292,14 +292,14 @@ Read in this order. Each file is short.
 2. `rules/collect.ts` - The form. `grounded` keeps only what the client said. `merge` makes the client's edit win.
 3. `app/intake/actions.ts` - The two things a client can do: `talk` and `sendIntake`.
 4. `agent/graph.ts` - The state, the five steps, and the saved checkpoints.
-5. `rules/intake.ts` - The shapes, and what a lawyer may decide: `whyNotAccept`, `deadlineInStory`, `whyNotSend`.
+5. `rules/intake.ts` - The shapes, and what a lawyer can decide: `whyNotAccept`, `deadlineInStory`, `whyNotSend`.
 6. `agent/nodes/assess.ts` and `agent/prompts/assess.md` - The model reads the request. Code drops what the story does not say.
 7. `rules/conflicts.ts` and `agent/nodes/conflicts.ts` - The conflict check, with no AI in it.
 8. `agent/nodes/review.ts` - The pause. It asks again when a decision breaks a rule.
 9. `agent/nodes/write.ts`, `agent/prompts/letter.md` and `agent/nodes/approve.ts` - The draft, and the second pause.
 10. `db/checkpoints.ts` and `agent/history.ts` - Where the paused state lives, and how the History tab reads it back.
 11. `agent/agent.ts` - Starts, resumes and retries a request, and saves each step to its row.
-12. `rules/board.ts` and `app/queue/actions.ts` - Who may decide, the board's tabs, and the lawyer's buttons.
+12. `rules/board.ts` and `app/queue/actions.ts` - Who can decide, the board's tabs, and the lawyer's buttons.
 
 ## 5. Self-Check
 

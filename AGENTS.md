@@ -39,7 +39,7 @@ Each rule below is enforced by `bun run check` (scripts named in brackets) unles
 - **Plain English, no em dashes** in prose (`check-prose.ts`).
 - **Pin exact versions.** A course that worked last term and breaks this term because a package moved is
   the most common failure here. Vet a package before adding it.
-- **No model name in a product's UI.** Not checked; review for it.
+- **No model name in a product's UI.** Not checked. Review for it.
 
 ## Where this repo differs from the engineering standard
 

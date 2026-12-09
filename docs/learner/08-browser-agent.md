@@ -4,7 +4,7 @@ A law firm's shared inbox, where an agent fills in the intake portal for each cl
 
 ## 1. Hook & Goal
 
-**The problem:** Many firms still copy client emails into web forms by hand. The portal has no API, so the only way in is the page a person would use. A browser agent can do that job. But a form sent by mistake is hard to take back, and it reaches a lawyer's queue with someone's name on it.
+**The problem:** Many firms still copy client emails into web forms by hand. The portal has no API, so the only way in is the page a person uses. A browser agent can do that job. But a form sent by mistake is hard to take back, and it reaches a lawyer's queue with someone's name on it.
 
 This product shows two ideas. A browser agent drives a real Chrome, and a decision made outside the agent checks the form before anything is sent. There is no chat box. People watch the agent work in a shared inbox. They see a live browser, a checkpoint before each send, and Stop and Take over at every step.
 
@@ -31,13 +31,13 @@ flowchart LR
 1. **The model reads only names.** `readEmail` returns the client's name and the other side. Code builds the rest of the form.
    The reply address comes from the sender's header, and the story is the client's own words, never a summary. A name counts only when the email contains it, and an email too short for the portal stops before the browser opens.
 2. **Stagehand fills the portal.** For each field, the model finds the input by its label. Code types the value as a variable, so the email's words never become instructions.
-   The browser may open the portal's host and no other site. A run counts as sent only on a page with the portal's own origin.
+   The browser can open the portal's host and no other site. A run counts as sent only on a page with the portal's own origin.
 3. **Code checks the form.** It reads each field back, with its label, and compares it with the answer it meant to type. A wrong field stops the run, whatever the decision model says next.
 4. **The decision model decides, code acts.** `decideSend` asks the OpenRouter decision model to choose `submit`, `stop` or `ask_human`. `nextMove` sends only on `submit` at 75% or more. A lower score or `ask_human` waits for a person.
 5. **The lead's approval needs no model.** The agent saved where it typed each answer. Approving replays those fields with plain code, checks them again and presses send.
 6. **Two clicks never do the work twice.** Starting a run, approving and stopping each claim the run in one guarded update first. An email goes to the portal once.
    A run that stops writing for a set time, for example after a restart, is marked failed.
-7. **The desk has roles.** `rules/team.ts` says who may do what. Anyone on the desk starts, stops or takes over a run. Only the intake lead approves one that waits.
+7. **The desk has roles.** `rules/team.ts` says who can do what. Anyone on the desk starts, stops or takes over a run. Only the intake lead approves one that waits.
    Every button checks on the server that the person is on the desk. Approve also checks that they are the lead.
 8. **Taking over hands the work to a person.** The run stops where it is. The page shows each answer with a Copy button and a link to the portal. The person sends it by hand, with nothing retyped.
 
@@ -237,7 +237,7 @@ The third test uses the real model, the real portal and both roles in a browser.
 
 `tests/e2e.test.ts` walks both roles in a real browser. The lead approves a waiting run and opens the request. The assistant takes a run over and gets the Copy card with no Approve button.
 
-Last run (26 Nov 2026): Ruth Okonkwo's email waited for a person. The decision model would send it, but it was only 66% sure. Lewis Grant's waited too. The decision model asked a person to check who the client is, 89% sure. The decision model stopped Kofi Mensah's run, 80% sure.
+Last run (26 Nov 2026): Ruth Okonkwo's email waited for a person. The decision model was ready to send it, but it was only 66% sure. Lewis Grant's waited too. The decision model asked a person to check who the client is, 89% sure. The decision model stopped Kofi Mensah's run, 80% sure.
 
 Dana's and Sam's were stopped by the rules before any model call. Each run cost about $0.002. All 25 proof tests passed.
 
@@ -252,9 +252,9 @@ Read in this order. Each file is short.
 1. `agent/agent.ts`: start here. It holds the whole run: read, fill, check, decide, then send, wait or stop.
 2. `rules/email.ts`: the form the agent builds from an email. It also says what the agent never takes from the email's words.
 3. `rules/run.ts`: the check before a send, what code does with each decision, and the limits on starting a run.
-4. `rules/team.ts`: the two roles, who may approve, and which view each run belongs in.
+4. `rules/team.ts`: the two roles, who can approve, and which view each run belongs in.
 5. `agent/read-email.ts` and `agent/prompts/read-email.md`: the model reads the names.
-6. `agent/portal.ts` and `agent/browser.ts`: the one address the browser may open, and Stagehand with our model.
+6. `agent/portal.ts` and `agent/browser.ts`: the one address the browser can open, and Stagehand with our model.
 7. `agent/fill-form.ts`: finds and fills each field, reads it back, and replays it without a model.
 8. `agent/decide-send.ts`: the three choices the decision model picks from.
 9. `app/actions.ts`: the desk's buttons. Each checks the role and is guarded by `startRun` or `claim` in `db/queries.ts`.

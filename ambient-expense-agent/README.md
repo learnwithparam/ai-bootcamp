@@ -176,10 +176,10 @@ Then open http://localhost:8081/approval.
 
 ## What changed from Google's recipe
 
-- Claude replaces Gemini. `agent.py` passes `AnthropicLlm(...)`, because a plain `claude-` name would mean Vertex AI.
+- Claude replaces Gemini. `agent.py` passes `AnthropicLlm(...)`, because a plain `claude-` name means Vertex AI.
 - No Google Cloud account is needed. `deploy.py` and `compose.yaml` replace the Terraform and the Makefile.
 - The trigger checks a shared token, because current ADK refuses to start a trigger with no check.
-- Each message runs once. Pub/Sub may deliver one twice, and floci does after 10 seconds without an answer.
+- Each message runs once. Pub/Sub can deliver one twice, and floci does after 10 seconds without an answer.
 - A message with no valid amount goes to a person. Google's recipe reads a missing amount as 0 and approves it.
 - The 100 dollar limit lives only in the agent. The page lists whatever is waiting.
 - The page has a new theme and escapes what it shows.

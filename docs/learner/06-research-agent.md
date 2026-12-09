@@ -127,7 +127,7 @@ The team is Priya Raman, the sales lead, and two account executives, Tomás Orte
 
 Finish [00-setup](00-setup.md) first. This product needs only the OpenRouter key from `.env`. Web search runs through OpenRouter on the model in `SEARCH_MODEL`. So there is nothing else to sign up for.
 
-Each company costs about $0.10 to $0.19. A person may have 5 companies researching at once and 15 a day.
+Each company costs about $0.10 to $0.19. A person can have 5 companies researching at once and 15 a day.
 
 Then load the sample team and its accounts from the repo root. That takes a while and costs about $1.60. Running it again replaces the sample team and its accounts.
 
@@ -254,7 +254,7 @@ Read in this order. Each file is short.
 7. `agent/nodes/check.ts` - marks each claim found, missing or unreadable.
 8. `agent/nodes/score.ts` and `rules/score.ts` - facts from kept claims, then the score in code.
 9. `agent/agent.ts` - runs the graph and saves each step, so cells fill in as they finish.
-10. `rules/team.ts` and `rules/limits.ts` - who may do what, who owns a new account, and how many may run.
+10. `rules/team.ts` and `rules/limits.ts` - who can do what, who owns a new account, and how many can run.
 11. `app/actions.ts` and `db/queries.ts` - adding, taking and assigning accounts, each checked against the signed-in person.
 12. `components/AccountTable.tsx` and `components/TopicCell.tsx` - the table and the sources card.
 13. `agent/seed.ts` - how the sample team and its 11 accounts are made through the real paths.

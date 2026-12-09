@@ -16,4 +16,4 @@ bun run terminal --repo ../my-app                 # give it tasks in your own gi
 bun run terminal --repo ../my-app --check "bun test"
 ```
 
-Your own repo must have nothing uncommitted, the same rule as 10. The check is the command that says done; it is `bun test ./src` unless you pass one.
+Your own repo must have nothing uncommitted, the same rule as 10. The check is the command that says done. It is `bun test ./src` unless you pass one.

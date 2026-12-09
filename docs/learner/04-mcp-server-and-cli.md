@@ -6,7 +6,7 @@ One set of tools serves the school's catalog to a web page, Claude, Cursor and a
 
 **The problem:** People want to ask about courses where they already work. That can be Claude or Cursor, a terminal, or the site.
 
-Writing the same feature three times means three sets of bugs. It also means three places where a personal tool might forget to check who is asking.
+Writing the same feature three times means three sets of bugs. It also means three places where a personal tool can forget to check who is asking.
 
 So this product writes each tool once. The web page, the MCP server and the CLI all call the same four tools.
 
@@ -56,7 +56,7 @@ flowchart LR
 
 7. **A web app that connects for its users** runs on a server and can keep a secret. So you register it by hand, with this command: `bun 04-mcp-server-and-cli/auth/register-app.ts "Team workspace" http://localhost:3109/api/connectors/callback`. It prints a client id and a secret once. The [team workspace](09-team-workspace.md) connects this way.
 
-8. **Each tool says whether it changes data.** MCP clients see the others marked `readOnlyHint`, so a client may run a search without asking. It may ask before a save. The approval page shows the same mark.
+8. **Each tool says whether it changes data.** MCP clients see the others marked `readOnlyHint`, so a client can run a search without asking. It can ask before a save. The approval page shows the same mark.
 
 9. **Every signed-in call is kept**, with where it came from and how it ended (`db/activity.ts`). A signed-out call belongs to nobody, so it is not kept.
 
@@ -86,7 +86,7 @@ Signed in as Ana, the personal tools run on her own list. "Ask in plain words" p
 
 > **Shows:** A plain-words question gets an Upcoming live sessions call and a linked answer.
 
-Connected apps lists each app Ana let in, what it may do, and when it last ran a tool. Revoking asks first.
+Connected apps lists each app Ana let in, what it can do, and when it last ran a tool. Revoking asks first.
 
 ![Connected apps: the learnwithparam CLI signed in with a code, and Study planner signed in through the browser. Each row has its permissions in plain words, when it was connected, when it was last used, and a Revoke button.](../../04-mcp-server-and-cli/screenshots/connected-apps.png)
 

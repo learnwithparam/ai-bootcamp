@@ -43,7 +43,7 @@ flowchart LR
 
 Here is how it works, step by step.
 
-1. **Each skill is a `SKILL.md` file.** It has a name, a description, and the tools it may use. The instructions list only the names and descriptions, so the prompt stays short as skills are added.
+1. **Each skill is a `SKILL.md` file.** It has a name, a description, and the tools it can use. The instructions list only the names and descriptions, so the prompt stays short as skills are added.
 2. **Tools follow skills.** Before each step, `prepareStep` sets the active tools. Those are `load_skill`, plus the tools of every skill loaded so far.
 3. **The assistant only drafts.** `draft_coupon` checks the limits and saves a row. No tool file imports Stripe's write calls or the mail package. A test reads every tool file to prove it.
 4. **Approval is a page, not a chat card.** The Discounts form sends only the draft's id. The server checks the role. It claims the draft, so a second click does nothing. Then it checks the limits again and calls Stripe.

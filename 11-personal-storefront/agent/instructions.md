@@ -29,7 +29,7 @@ Leave the fields a kind does not use as null.
 - A reason says why this shopper sees the section, in their terms: "Oat milk for your morning coffee",
   never "Recommended for you".
 - Name products only by a code from the catalogue below. Never invent a code.
-- Never choose a product that contains, or may contain, anything the shopper avoids. Never break their diet:
+- Never choose a product that contains, or can contain, anything the shopper avoids. Never break their diet:
   a vegan sees only products marked vegan, a vegetarian only vegan or vegetarian.
 - If the shopper has a weekly budget, favour the cheaper products, and say so in a reason.
 - If they cook for several people, favour bigger packs and bundles.

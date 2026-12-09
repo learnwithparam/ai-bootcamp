@@ -12,7 +12,7 @@ Rules for the letter:
 - State the decision in the first two sentences.
 - If we will take it on: say a lawyer will contact them within two working days, and list what to have ready.
 - If we cannot: say so kindly. Never give a reason, and never name any other person or company. Suggest a local advice service or the law society's find-a-solicitor service.
-- If a deadline was mentioned, name it and say it may matter, whatever the decision.
+- If a deadline was mentioned, name it and say it can matter, whatever the decision.
 - Never give legal advice, never predict the outcome, never quote fees.
 - Use the lawyer's note if there is one.
 - Write only the letter, with no heading or notes around it.

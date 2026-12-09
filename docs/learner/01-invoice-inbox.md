@@ -4,7 +4,7 @@ Invoice inbox is a bills app for an accounts payable team, where an assistant ch
 
 ## 1. Hook & Goal
 
-**The problem:** An accounts payable clerk checks every supplier bill against the purchase order before it is paid. A model can read a PDF in a second. But it cannot be trusted to say whether the bill is right. It may "fix" a wrong total, or agree with a price nobody agreed to.
+**The problem:** An accounts payable clerk checks every supplier bill against the purchase order before it is paid. A model can read a PDF in a second. But it cannot be trusted to say whether the bill is right. It can "fix" a wrong total, or agree with a price nobody agreed to.
 
 So the model does one job here: it copies what is printed on the page. Plain code then checks that reading three ways. It checks the page itself, the order in Postgres, and the bills already received. The model wrote none of them.
 
@@ -238,8 +238,8 @@ Read in this order. Each file is short.
 2. `agent/instructions.md` - the system prompt. It tells the model to copy, never to correct.
 3. `rules/invoice.ts` - the shape the model must fill, called `invoiceSchema`. Money is kept in whole cents.
 4. `rules/locate.ts` - `checkFields` finds each value the model read among the words printed on the page.
-5. `rules/match.ts` - `matchInvoiceToOrder` holds the checks a clerk would make against the order. No AI is in this file.
-6. `rules/bill.ts` - due dates, duplicates, `suggestFix`, and `may`, which says who may do what.
+5. `rules/match.ts` - `matchInvoiceToOrder` holds the checks a clerk makes against the order. No AI is in this file.
+6. `rules/bill.ts` - due dates, duplicates, `suggestFix`, and `may`, which says who can do what.
 7. `db/bills.ts` - `moveBills` only moves a bill that is still in the status the person saw.
 8. `app/actions.ts` and `app/approve-actions.ts` - each action checks who is signed in and their role first.
 9. `app/bills/[id]/page.tsx` and `components/BillReader.tsx` - the bill page and the yellow marks.

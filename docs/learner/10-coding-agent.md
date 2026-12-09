@@ -4,13 +4,13 @@ Our own coding agent, shaped like Pi, changes code in your terminal until the te
 
 ## 1. Hook & Goal
 
-**The problem:** A coding agent is only as safe as the harness around it. The model proposes. The harness decides what may run, what may change, and when the work counts as done.
+**The problem:** A coding agent is only as safe as the harness around it. The model proposes. The harness decides what can run, what can change, and when the work counts as done.
 
 Claude Code is closed, and the open agents are big to read. Pi showed that a whole harness can be small. So we built one the same size, and you can read every line of its loop.
 
 So this product shows two ideas.
 
-- **The harness:** a loop with six tools. It limits which programs the agent may run and which paths it may touch. Extensions refuse a call before it runs. A check decides when the work is done, and the agent's word is never enough.
+- **The harness:** a loop with six tools. It limits which programs the agent can run and which paths it can touch. Extensions refuse a call before it runs. A check decides when the work is done, and the agent's word is never enough.
 - **Review by replay:** the session file is the record. The review site plays it back one step at a time. The diff and the tests before and after sit beside it. A person approves what the agent did, not what it said it did.
 
 There is no chat box. The developer talks to the agent in the terminal, where the code is. The reviewer meets it the way a pull request is met. A list shows the runs waiting, and each run has its own page.
@@ -41,7 +41,7 @@ flowchart LR
 ### How it works
 
 1. **One loop, six tools:** `agent/agent.ts` asks the model what to do next. It runs each tool call and gives the answer back to the model. The six tools are `read`, `write`, `edit`, `bash`, `skill` and `done`. The prompt is one short file, `agent/prompt.md`.
-2. **The harness decides what may run:** `rules/commands.ts` allows one program at a time, such as `ls`, `grep`, `git diff` and `bun test`. No pipes, no `;`, and no redirects. `rules/paths.ts` keeps every path inside the repo and out of `.git`. The programs run with a clean environment, so the agent never sees your keys.
+2. **The harness decides what can run:** `rules/commands.ts` allows one program at a time, such as `ls`, `grep`, `git diff` and `bun test`. No pipes, no `;`, and no redirects. `rules/paths.ts` keeps every path inside the repo and out of `.git`. The programs run with a clean environment, so the agent never sees your keys.
 3. **Extensions refuse calls before they run:** each file in `extensions/` is one rule, such as these:
    - **Protect tests** refuses any change to a test file.
    - **No new packages** refuses any change to `package.json` or a lock file.
@@ -51,7 +51,7 @@ flowchart LR
 6. **The session file is the record:** each event, from the task to the end, is one JSON line. The last line holds the diff. The file holds the repo's public name, such as `vercel/ms`, never a folder on your machine. A refused call is written in it with the rule's name and reason.
 7. **Trust only what it can check:** the upload is read line by line. A bad line is refused with its number.
 
-   `rules/review.ts` says who may review, and a reviewer never reviews their own run. Approve works only for a run that passed and changed files.
+   `rules/review.ts` says who can review, and a reviewer never reviews their own run. Approve works only for a run that passed and changed files.
 
    Every review is checked again on the server inside one transaction.
 
@@ -251,7 +251,7 @@ bun test 10-coding-agent/tests/queries.test.ts   # saving runs and reviews, and 
 bun run proof coding-agent                       # the real model on fresh copies of vercel/ms, and both roles in a browser
 ```
 
-`tests/rules.test.ts` checks the rules without a model. It covers commands, paths, extensions, the session file, the replay and who may review.
+`tests/rules.test.ts` checks the rules without a model. It covers commands, paths, extensions, the session file, the replay and who can review.
 
 `tests/queries.test.ts` checks saving runs and reviews in Postgres. It also checks the refusals inside the transaction.
 
@@ -276,14 +276,14 @@ Read in this order. Each file is short. The agent lives in `packages/coding-harn
 1. `../packages/coding-harness/agent/agent.ts` - Start here. This is the loop: the check before, each turn, and how a run ends.
 2. `../packages/coding-harness/agent/prompt.md` - Everything the model is told.
 3. `../packages/coding-harness/agent/tools/all.ts`, `../packages/coding-harness/agent/tools/files.ts` and `../packages/coding-harness/agent/tools/run.ts` - The six tools and what each one does.
-4. `../packages/coding-harness/rules/commands.ts` and `../packages/coding-harness/rules/paths.ts` - What the agent may run and touch.
+4. `../packages/coding-harness/rules/commands.ts` and `../packages/coding-harness/rules/paths.ts` - What the agent can run and touch.
 5. `../packages/coding-harness/agent/extensions.ts` and `../packages/coding-harness/extensions/protect-tests.ts` - How a rule refuses a call before it runs.
 6. `../packages/coding-harness/agent/call.ts` - One tool call: refused, run, then written down. With no one at the keyboard, nothing waits for a yes.
 7. `../packages/coding-harness/agent/check.ts` and `../packages/coding-harness/rules/check.ts` - Running the tests and reading their output.
 8. `../packages/coding-harness/rules/session.ts` - The session file, its summary, and `settle`.
 9. `cli/code.ts` and `../packages/coding-harness/agent/upload.ts` - The terminal commands and the upload.
 10. `rules/replay.ts` and `components/Replay.tsx` - The session file as a replay.
-11. `rules/review.ts` and `app/actions.ts` - Who may review, checked again on the server.
+11. `rules/review.ts` and `app/actions.ts` - Who can review, checked again on the server.
 12. `../packages/coding-harness/rules/tasks.ts` and `agent/seed.ts` - The practice tasks from `vercel/ms`, then real runs through the real paths.
 
 ## 5. Self-Check

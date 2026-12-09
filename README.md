@@ -1,6 +1,6 @@
 # AI Bootcamp
 
-AI products you can run, use and read. Each one is a complete product, built the way a team would ship it.
+AI products you can run, use and read. Each one is a complete product, built the way a team ships it.
 There are real model calls, a real database, real sign-in and tests that run against the real thing.
 
 The ideas behind each product are taught in depth in the [live labs](https://www.learnwithparam.com/live).

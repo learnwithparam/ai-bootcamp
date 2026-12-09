@@ -16,7 +16,7 @@ So this product shows two ideas.
 
 **A person in the loop, at the right moments.** Reading never waits. Changing a file or running a program waits for a yes.
 
-The harness rules still come first. What they refuse stays refused. No answer from you can allow it. You can only say no to what they would allow.
+The harness rules still come first. What they refuse stays refused. No answer from you can allow it. You can only say no to what they allow.
 
 The agent, its tools and its rules are the same code as 10's, in `packages/coding-harness`. Only the screens and the questions are new.
 
@@ -217,7 +217,7 @@ bun run proof coding-agent-terminal                     # the real model, and th
 
 `tui.test.tsx` renders the screens in a test and presses keys. It checks the prompt, Always, Esc, Tab and Ctrl+O. Pressing 3 says no. Pressing 2 lets the next edit run with no prompt. Esc while a prompt waits answers no.
 
-`agent.test.ts` is the metric: it runs the real model on fresh copies of `vercel/ms`. It answers each prompt the way a person would. A yes to each prompt ends with the check passing, and the test runs that check again itself. A no to each prompt ends with an empty diff, and the file records only refusals you made. Esc after the first tool ends the run as stopped, and the run is still saved.
+`agent.test.ts` is the metric: it runs the real model on fresh copies of `vercel/ms`. It answers each prompt the way a person does. A yes to each prompt ends with the check passing, and the test runs that check again itself. A no to each prompt ends with an empty diff, and the file records only refusals you made. Esc after the first tool ends the run as stopped, and the run is still saved.
 
 `e2e.test.ts` starts `bun run terminal` in a real pseudo-terminal. It reads the screen through xterm.js, the terminal emulator in VS Code. It types `/pr`, presses Tab and Enter, and says yes at each prompt until the real fix passes. Each screen goes through `checkScreen`, which fails on raw markdown or a raw tool id. The session file it finds on disk must say passed.
 

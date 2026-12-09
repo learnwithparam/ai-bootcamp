@@ -4,13 +4,13 @@ A chat workspace for a small team, like LibreChat.
 
 ## 1. Hook & Goal
 
-**The problem:** A team that shares one chat tool wants three things a plain chat box does not give. The assistant should not ask the same questions in every new chat. It should reach the team's own services. And one person's access must never serve another.
+**The problem:** A team that shares one chat tool wants three things a plain chat box does not give. The assistant must not ask the same questions in every new chat. It must reach the team's own services. And one person's access must never serve another.
 
 This product shows two ideas.
 
-**Memory:** the assistant saves short facts about a person with a `remember` tool. They show on a Memory page, where the person can forget any of them. Code decides what may be kept. It never keeps a password, a key, or a fact planted by a tool result.
+**Memory:** the assistant saves short facts about a person with a `remember` tool. They show on a Memory page, where the person can forget any of them. Code decides what can be kept. It never keeps a password, a key, or a fact planted by a tool result.
 
-**An MCP client:** the workspace connects to remote MCP servers over OAuth, with each person's own tokens. A tool that may change something waits for that person's approval in the chat.
+**An MCP client:** the workspace connects to remote MCP servers over OAuth, with each person's own tokens. A tool that can change something waits for that person's approval in the chat.
 
 **Your goal:** Connect the learnwithparam MCP server from [04-mcp-server-and-cli](04-mcp-server-and-cli.md) with your own account. Tell the assistant about yourself, start a new chat, and see it use what you said. Then approve a save on the MCP server from the chat.
 
@@ -85,11 +85,11 @@ Dev is the admin. He adds a connector with its address and the client id and sec
 
 > **Shows:** The Connectors page for Dev, the admin, with a form to add a connector.
 
-Maya presses "Connect". The MCP server's own page asks whether the workspace may act for her.
+Maya presses "Connect". The MCP server's own page asks whether the workspace can act for her.
 
 ![The learnwithparam consent page asking whether "Team workspace test" may use Maya's learnwithparam tools, with Allow and Deny.](../../09-team-workspace/screenshots/consent.png)
 
-> **Shows:** The consent page asking whether Team workspace test may use Maya's learnwithparam tools, with Allow and Deny.
+> **Shows:** The consent page asking whether Team workspace test can use Maya's learnwithparam tools, with Allow and Deny.
 
 She presses "Allow" and is back on Connectors, connected with her own account.
 
@@ -241,7 +241,7 @@ bun test 09-team-workspace/tests/queries.test.ts   # the queries against Postgre
 bun run proof team-workspace                     # the real model, the real MCP server, and the whole path in a browser
 ```
 
-The first file checks the memory rules, what the browser may send, and the connectors. It needs no model.
+The first file checks the memory rules, what the browser can send, and the connectors. It needs no model.
 
 The second file checks the queries against Postgres. It also checks the memory limit under a race. It needs no model.
 
@@ -264,8 +264,8 @@ Expect: every memory and approval check passes.
 Read in this order. Each file is short.
 
 1. `agent/agent.ts` - start here. It holds the prompt with memories, the tools, the approval rule, and the step limit.
-2. `rules/memory.ts` - what may be remembered, and how memories are shown to the model.
-3. `rules/chat.ts` - what the browser may send, and the limits on a chat.
+2. `rules/memory.ts` - what can be remembered, and how memories are shown to the model.
+3. `rules/chat.ts` - what the browser can send, and the limits on a chat.
 4. `agent/tools/memory.ts` and `db/memories.ts` - the remember and forget tools, and the lock that keeps the limit safe.
 5. `rules/connectors.ts` - tool names, which tools need approval, and the https rule.
 6. `agent/discover.ts` and `agent/oauth.ts` - find and pin each server's sign-in, and handle each person's tokens.

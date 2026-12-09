@@ -10,7 +10,7 @@ So this product shows three ideas.
 
 **Shared state over AG-UI.** The page and the agent share one state, with what the shop knows and the page's sections. The agent streams changes into it one at a time, and the shopper changes it too. The shopper can take a chip away or add an allergy.
 
-**UI the agent draws, from a list.** The agent may only ask for five kinds of section, naming products by their code. It never writes a product, a price or an allergen. Code checks every section before it is drawn, and has the last word.
+**UI the agent draws, from a list.** The agent can only ask for five kinds of section, naming products by their code. It never writes a product, a price or an allergen. Code checks every section before it is drawn, and has the last word.
 
 **A person in the loop for the basket.** "Fill my basket" makes a basket card. Nothing is added until the shopper presses Add all.
 
@@ -46,13 +46,13 @@ flowchart LR
 
 3. **The registry is the only UI the agent can ask for.** `rules/sections.ts` lists five kinds: banner, product row, bundle, aisle bar and recipe card. The agent names products by code, and `rules/layout.ts` checks each one. A product the shopper avoids is taken out, and a kind the merchandiser turned off is never drawn.
 
-4. **The label decides, not the model.** `whyNot` in `rules/profile.ts` keeps off any product with an allergen on its label or in its may-contain list. A diet the label does not confirm counts as not met. A vegan label that its own allergens contradict, such as milk or eggs, is not trusted.
+4. **The label decides, not the model.** `whyNot` in `rules/profile.ts` keeps off any product with an allergen on its label or in its can-contain list. A diet the label does not confirm counts as not met. A vegan label that its own allergens contradict, such as milk or eggs, is not trusted.
 
 5. **The page applies the same rules.** `rules/view.ts` runs in the browser on every state change. So a chip added by the shopper hides products at once, with no model call.
 
-6. **The basket waits for a yes.** `rules/basket.ts` keeps what the shopper may have, and drops the dearest lines until the total fits the budget. Code adds up the total, and the server saves the proposal. Add all adds that saved proposal, never what the page sends.
+6. **The basket waits for a yes.** `rules/basket.ts` keeps what the shopper can have, and drops the dearest lines until the total fits the budget. Code adds up the total, and the server saves the proposal. Add all adds that saved proposal, never what the page sends.
 
-7. **Limits in words.** One shopper may ask 40 times a day, and the shop may spend $3 a day on the model. Past either limit, the shopper reads a sentence asking them to come back tomorrow. `db/asks.ts` holds the count, and a lock stops asks sent at once from passing the limit.
+7. **Limits in words.** One shopper can ask 40 times a day, and the shop can spend $3 a day on the model. Past either limit, the shopper reads a sentence asking them to come back tomorrow. `db/asks.ts` holds the count, and a lock stops asks sent at once from passing the limit.
 
 ### What you will see
 
@@ -126,7 +126,7 @@ Load the shop from the repo root:
 bun run seed personal-storefront
 ```
 
-It loads 212 real products from Open Food Facts. Each one has a name, a picture, allergens, may-contain lists and diet labels. The prices are Fernhill's own.
+It loads 212 real products from Open Food Facts. Each one has a name, a picture, allergens, can-contain lists and diet labels. The prices are Fernhill's own.
 
 It makes a merchandiser and a signed-in shopper through the real sign-up path, and prints both logins. No page is written by the seed. Each shopper's page is laid out by the real agent the first time they ask.
 
